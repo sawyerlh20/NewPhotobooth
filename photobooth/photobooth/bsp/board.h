@@ -66,7 +66,7 @@
 #define BOARD_CAM_DATA_BASE       GPIO_PORTE_BASE
 #define BOARD_CAM_D_MASK          0xF                 // 0xF = 15 = 01111 for first 4 bits
 #define BOARD_CAM_PCLK_PIN        GPIO_PIN_4
-#define BOARD_CAM_HREF_PIN        GPIO_PIN_5 //trying
+#define BOARD_CAM_HREF_PIN        GPIO_PIN_5 //not trying
 
 /* ---- Camera: frame sync -------------------------------------------------- */
 #define BOARD_CAM_VSYNC_PERIPH    SYSCTL_PERIPH_GPIOF // Using port F

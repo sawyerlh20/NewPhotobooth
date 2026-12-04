@@ -13,7 +13,11 @@
 #include "bsp/board.h"
 #include "bsp/bsp.h"
 
-/* TODO: include the TivaWare headers you need. */
+#include "inc/hw_memmap.h"
+#include "driverlib/sysctl.h"
+#include "driverlib/gpio.h"
+#include "driverlib/pin_map.h"
+#include "driverlib/ssi.h"
 
 /* ---- Configuration ------------------------------------------------------- */
 
@@ -103,33 +107,48 @@ static bool s_ready = false;
 /** Select the panel (chip select active). */
 static void cs_low(void)
 {
-    /* TODO */
+    // CS low: the display listens
+    GPIOPinWrite(GPIO_PORTD_BASE, BOARD_TFT_CS_PIN, 0U);
 }
 
 /** Deselect the panel. */
 static void cs_high(void)
 {
-    /* TODO */
+    // CS high: the display ignores the bus
+    GPIOPinWrite(GPIO_PORTD_BASE, BOARD_TFT_CS_PIN, BOARD_TFT_CS_PIN);
 }
 
 /** Wait until the last byte has completely left the SPI peripheral. */
 static void spi_wait_idle(void)
 {
-    /* TODO */
+    // Busy until the queue is empty and the last bit is out
+    while (SSIBusy(BOARD_TFT_SSI_BASE))
+    {
+    }
 }
 
 /** D/C low = command, high = data. */
 static void dc_set(bool data)
 {
-    /* TODO: drive the D/C pin. Think about WHEN it is safe to change it. */
-    (void)data;
+    // Wait until it's safe to change D/C.
+    spi_wait_idle();
+
+    // Write high if true, low if false.
+    if (data)
+    {
+        GPIOPinWrite(GPIO_PORTD_BASE, BOARD_TFT_DC_PIN, BOARD_TFT_DC_PIN);
+    }
+    else
+    {
+        GPIOPinWrite(GPIO_PORTD_BASE, BOARD_TFT_DC_PIN, 0U);
+    }
 }
 
 /** Send one byte over SPI. */
 static void spi_put(uint8_t value)
 {
-    /* TODO */
-    (void)value;
+    // Queue the byte (waits only if the queue is full)
+    SSIDataPut(BOARD_TFT_SSI_BASE, (uint32_t)value);
 }
 
 static void send_command(uint8_t cmd, const uint8_t *args, uint32_t count)
@@ -153,13 +172,50 @@ static void send_command(uint8_t cmd, const uint8_t *args, uint32_t count)
 st7735_status_t st7735_init(void)
 {
     uint32_t i;
+    // Turn on the SPI peripheral.
+    SysCtlPeripheralEnable(BOARD_TFT_SPI_PERIPH);
+    while (!SysCtlPeripheralReady(BOARD_TFT_SPI_PERIPH))
+    {
+    }
 
-    /* TODO: set up the SPI peripheral as a master (pick the SPI mode and
-     * clock speed from the ST7735R datasheet), its pins, and the CS, D/C
-     * and RESET pins (see board.h). CS should start deselected. */
+    // Turn on port D (SCK, MOSI, CS, D/C).
+    SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOD);
+    while (!SysCtlPeripheralReady(SYSCTL_PERIPH_GPIOD))
+    {
+    }
 
-    /* TODO: hardware-reset the panel with the RESET pin (see the reset
-     * timing in the ST7735R datasheet). */
+    // Connect SCK and MOSI to the SPI module.
+    GPIOPinConfigure(BOARD_TFT_SCK_MUX);
+    GPIOPinConfigure(BOARD_TFT_MOSI_MUX);
+
+    GPIOPinTypeSSI(GPIO_PORTD_BASE, BOARD_TFT_SCK_PIN | BOARD_TFT_MOSI_PIN);
+
+    // Turn on the RESET pin's port.
+    SysCtlPeripheralEnable(BOARD_TFT_RST_PERIPH);
+    while (!SysCtlPeripheralReady(BOARD_TFT_RST_PERIPH))
+    {
+    }
+
+    // RESET, D/C and CS are plain outputs.
+    GPIOPinTypeGPIOOutput(BOARD_TFT_RST_BASE, BOARD_TFT_RST_PIN);
+    GPIOPinTypeGPIOOutput(GPIO_PORTD_BASE, BOARD_TFT_DC_PIN | BOARD_TFT_CS_PIN);
+    // Display starts deselected.
+    cs_high();
+
+    // SPI master, mode 0, 8-bit frames. Disable while changing settings.
+    SSIDisable(BOARD_TFT_SPI_BASE);
+    SSIConfigSetExpClk(BOARD_TFT_SPI_BASE, BOARD_SYSCLK_HZ, SSI_FRF_MOTO_MODE_0, SSI_MODE_MASTER, BOARD_TFT_SPI_HZ, 8U);
+    SSIEnable(BOARD_TFT_SPI_BASE);
+
+    // RESET starts high (idle) so the pulse has a clean falling edge.
+    GPIOPinWrite(BOARD_TFT_RST_BASE, BOARD_TFT_RST_PIN, BOARD_TFT_RST_PIN);
+    bsp_delay_us(1U);
+    // Start reset period, 10 us minimum, 15 to be safe.
+    GPIOPinWrite(BOARD_TFT_RST_BASE, BOARD_TFT_RST_PIN, 0U);
+    bsp_delay_us(15U);
+    // Wait for activation 120 ms minimum, 150 if it doesn't work.
+    GPIOPinWrite(BOARD_TFT_RST_BASE, BOARD_TFT_RST_PIN, BOARD_TFT_RST_PIN);
+    bsp_delay_ms(120U);
 
     cs_low();
     for (i = 0U; i < INIT_STEPS; i++)

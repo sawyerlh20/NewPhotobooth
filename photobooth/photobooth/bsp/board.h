@@ -98,7 +98,7 @@
 #define BOARD_TFT_RST_PERIPH      SYSCTL_PERIPH_GPIOC
 #define BOARD_TFT_RST_BASE        GPIO_PORTC_BASE
 #define BOARD_TFT_RST_PIN         GPIO_PIN_0
-#define BOARD_TFT_SPI_HZ          80_000_000_000     // Educated guess
+#define BOARD_TFT_SPI_HZ          10000000U     // Educated guess
 
 /* ---- Buttons (on-board SW1/SW2) ------------------------------------------ */
 #define BOARD_BTN_PERIPH          SYSCTL_PERIPH_GPIOE

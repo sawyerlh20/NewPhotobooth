@@ -10,6 +10,11 @@
 #include "bsp/bsp.h"
 
 /* TODO: include the TivaWare headers you need. */
+//These should be the UART headers we need:
+#include "driverlib/rom.h"
+#include "driverlib/rom_map.h"
+#include "inc/hw_uart.h"
+#include "driverlib/uart.h"
 
 /* ESC/POS control characters. */
 #define PRN_ESC   (0x1BU)
@@ -30,7 +35,16 @@ static bool s_ready = false;
 static void put_byte(uint8_t value)
 {
     /* TODO: send one byte to the printer over the UART. */
-    (void)value;
+    //(void)value;
+
+    //space avail works with the FIFO
+    while(UARTSpaceAvail(BOARD_PRN_UART_BASE) == FALSE)
+    {
+    }
+
+    //sending one in
+    UARTCharPutNonBlocking(BOARD_PRN_UART_BASE, variable);
+
 }
 
 mc582h_status_t mc582h_init(void)
@@ -43,6 +57,21 @@ mc582h_status_t mc582h_init(void)
 
     /* TODO: set up the printer UART and its two pins (see board.h), with
      * the serial settings the printer expects. */
+    //Here is the intitialzation, no interrupts, no clock
+    //1) Enable the UART peripheral
+        SysCtlPeripheralEnable(BOARD_PRN_UART_PERIPH);
+        SysCtlPeripheralEnable(BOARD_PRN_GPIO_PERIPH);
+
+    //2) Configure Rx/Tx pins
+        GPIOPinConfigure(BOARD_PRN_RX_MUX);
+        GPIOPinConfigure(BOARD_PRN_TX_MUX);
+        GPIOPinTypeUART(BOARD_PRN_GPIO_BASE, BOARD_PRN_RX_PIN | BOARD_PRN_TX_PIN);
+
+    //3) Configure UART baud rate, data config, uisng names from board.h
+        UARTConfigSetExpClk(BOARD_PRN_UART_BASE, SysCtlClockGet(), BOARD_PRN_BAUD,
+        UART_CONFIG_WLEN_8 | UART_CONFIG_STOP_ONE | UART_CONFIG_PAR_NONE);
+
+
     s_ready = true;
 
     return mc582h_write(reset_cmd, (uint32_t)sizeof(reset_cmd));
@@ -171,7 +200,20 @@ mc582h_status_t mc582h_query_status(mc582h_status_class_t which,
     {
         /* TODO: throw away anything already received (e.g. noise at
          * power-up) so the reply below is really the answer. */
+        //this should be what it has to do:
+        //checks if chars are available
+        //The first TODO goes before the command because we want to
+        //remove old data before asking the printer for new data,
+        //so the same information is not being sent over and over
+        //again.
 
+        while (UARTCharsAvail(UART1_BASE))
+        {
+            //gets the chars if they are available
+            UARTCharGetNonBlocking(UART1_BASE);
+        }
+
+        //This (these) is (are) the command(s)
         cmd[0] = PRN_DLE;
         cmd[1] = PRN_EOT;
         cmd[2] = (uint8_t)which;
@@ -182,7 +224,19 @@ mc582h_status_t mc582h_query_status(mc582h_status_class_t which,
         {
             /* TODO: read one received byte WITHOUT blocking; set rx to the
              * byte, or to -1 if nothing has arrived yet. */
-            rx = -1;
+
+            //This should satisfy the TODO, because all it is doing is setting it to
+            //the availabiliyt, and if not, the rx = -1. But if it is, rx saves
+            //the transmitted character(s)
+            if (UARTCharsAvail(UART1_BASE))
+            {
+                rx = UARTCharGetNonBlocking(UART1_BASE);
+            }
+            else
+            {
+                rx = -1;
+            }
+
             if (rx >= 0)
             {
                 *status = (uint8_t)rx;

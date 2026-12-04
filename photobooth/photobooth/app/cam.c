@@ -10,11 +10,22 @@
 
 //
 
-//call board support for pins, PB funcs and delay
+
+//call drivers
+#include "hm01b0/hm01b0.h"
+#include "mc582h/mc582h.h"
+#include "st7735/st7735.h"
 
 void appstartup(void)
 {
     //bsp.initStuff
+}
+void startcam(void) {
+    i2c_setup(); /** Set up the camera's I2C module as a master, and its two pins. */
+    pixel_bus_setup(); /** Configure the pixel bus (D0..D3, PCLK, HREF) and VSYNC pins as inputs. */
+    cycle_timer_setup(); /** Start the timer that cycle_count() reads. */
+    apply_resolution(); /** Write the resolution-dependent registers and apply them. */
+
 }
 
 void startdisplay(void)

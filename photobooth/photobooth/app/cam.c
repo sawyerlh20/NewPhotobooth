@@ -21,7 +21,19 @@ void appstartup(void)
     //bsp.initStuff
 }
 void camsetup(void) {
-    /*
+
+    //start by making status and config vars
+    hm01b0_status_t Cam_Status;
+
+    hm01m0_config_t Cam_Config = {
+        .resolution = HM01B0_RES_164X122,
+        .flip_horizontal = false,
+        .flip_vertical = false
+    };
+
+    //Init cam
+
+    Cam_Status = hm01b0_init(&Cam_Config);
     //Hardware Setup
     i2c_setup(); /** Set up the camera's I2C module as a master, and its two pins. */
     pixel_bus_setup(); /** Configure the pixel bus (D0..D3, PCLK, HREF) and VSYNC pins as inputs. */

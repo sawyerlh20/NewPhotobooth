@@ -28,6 +28,10 @@
 
 /* TODO: your init function: system clock, LED(s), buttons. */
 
+void init_system(void) {
+
+}
+
 void bsp_delay_ms(uint32_t ms)
 {
     /* TODO */

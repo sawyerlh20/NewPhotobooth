@@ -20,11 +20,20 @@ void appstartup(void)
 {
     //bsp.initStuff
 }
-void startcam(void) {
+void camsetup(void) {
+    /*
+    //Hardware Setup
     i2c_setup(); /** Set up the camera's I2C module as a master, and its two pins. */
     pixel_bus_setup(); /** Configure the pixel bus (D0..D3, PCLK, HREF) and VSYNC pins as inputs. */
     cycle_timer_setup(); /** Start the timer that cycle_count() reads. */
     apply_resolution(); /** Write the resolution-dependent registers and apply them. */
+
+    //pixel capture setup
+    dma_trigger_setup(); /** Route PCLK edges to a uDMA channel. Done once, at init. */
+    */
+    hm01b0_init(); //contains i2c, pixel bus, cycle timer, dma trigger setup. applies resolution
+
+
 
 }
 

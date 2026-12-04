@@ -55,6 +55,7 @@ void bsp_udma_init(void)
 
         uDMAEnable();
         uDMAControlBaseSet(/* needs  control table pointer   */);
+        initialized = 1;
 
     }
 }

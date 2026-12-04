@@ -5,6 +5,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include "app/cam.h"
+
 int main(void)
 {
     /* TODO: initialise the board, then everything else your photobooth

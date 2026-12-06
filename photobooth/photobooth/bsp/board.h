@@ -96,7 +96,7 @@
 #define BOARD_TFT_CS_PIN          GPIO_PIN_1         // PD1*
 #define BOARD_TFT_DC_PIN          GPIO_PIN_4         // PD4*
 #define BOARD_TFT_RST_PERIPH      SYSCTL_PERIPH_GPIOC
-#define BOARD_TFT_RST_BASE        GPIO_PORTC_BASE
+#define BOARD_TFT_RST_BASE        GPIO_PORTC_BASE ///change
 #define BOARD_TFT_RST_PIN         GPIO_PIN_0
 #define BOARD_TFT_SPI_HZ          80_000_000_000     // Educated guess
 

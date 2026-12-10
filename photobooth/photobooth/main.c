@@ -11,8 +11,15 @@ int main(void)
 {
     /* TODO: initialise the board, then everything else your photobooth
      * needs, then run the main loop (driven by the buttons). */
+    appstartup();
 
     for (;;)
     {
+        // Capture an image
+                trytocapture();
+
+                // Display the captured image
+                displayimage();
+                trytoprint();
     }
 }

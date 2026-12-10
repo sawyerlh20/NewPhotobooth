@@ -9,7 +9,9 @@
 #define APP_CAM_H_
 
 
-
+void appstartup(void);
+void trytocapture(void);
+void displayimage(void);
 
 
 #endif /* APP_CAM_H_ */

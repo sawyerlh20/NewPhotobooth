@@ -1,0 +1,74 @@
+/*
+ * PrinterTest.c
+ *
+ *  Created on: Dec 9, 2026
+ *      Author: goldengw
+ */
+
+#include <stdint.h>
+#include <stdbool.h>
+
+#include "bsp/board.h"
+#include "bsp/bsp.h"
+#include "drivers/mc582h/mc582h.h"
+
+int main(void)
+{
+    SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOF);
+    mc582h_status_t printer_status;
+
+    // Initialize the printer
+    printer_status = mc582h_init();
+
+    if (printer_status != MC582H_OK)
+    {
+        while (1)
+        {
+            // Stop here if initialization fails
+        }
+    }
+
+    // Give the printer time to initialize
+    bsp_delay_ms(500U);
+
+    // Print a simple test message
+    printer_status = mc582h_print_text(
+        " _____________ \n"
+        "/             \ \n"
+        "|   |     |   | \n"
+        "|   |     |   |\n"
+        "| |         | |\n"
+        "| \_________/ |\n"
+        "\_____________/\n"
+    );
+
+    if (printer_status != MC582H_OK)
+    {
+        while (1)
+        {
+            // Stop here if printing fails
+        }
+    }
+
+    // Feed three additional lines
+    mc582h_feed(3U);
+
+    // Keep the program running
+    while (1)
+    {
+    }
+}
+
+void ISR_Timer0IntHandler(void)
+{
+    // Timer 0 interrupt handler
+}
+
+void ISR_Timer1IntHandler(void)
+{
+    // Timer 1 interrupt handler
+}
+
+void ISR_WatchdogIntHandler(void)
+{
+}

@@ -47,4 +47,6 @@ void bsp_delay_us(uint32_t us);
 // own init, and the table is shared (drivers must use different channels).
 void bsp_udma_init(void);
 
+void escalateLEDS(void);
+
 #endif // BSP_H

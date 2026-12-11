@@ -125,15 +125,15 @@ void bsp_udma_init(void)
 }
 
 
-void bsp_led_on(void)
+void bsp_led_on(uint8_t led_pin)
 {
     // Writing the pin's mask drives it high.
-    GPIOPinWrite(BOARD_LED_BASE, BOARD_LED_RED_PIN, BOARD_LED_RED_PIN);
+    GPIOPinWrite(BOARD_LED_BASE, led_pin, 1U);
 }
 
-void bsp_led_off(void)
+void bsp_led_off(uint8_t led_pin)
 {
-    GPIOPinWrite(BOARD_LED_BASE, BOARD_LED_RED_PIN, 0U);
+    GPIOPinWrite(BOARD_LED_BASE, led_pin, 0U);
 }
 
 bool bsp_button_read(bsp_button_t button)
@@ -188,4 +188,11 @@ bool bsp_button_was_pressed(bsp_button_t button)
 
     s_btn_reported[button] = true;
     return true;
+}
+void escalateLEDS(void) {
+    bsp_led_on(BOARD_LED_RED_PIN);
+    bsp_delay_us(500000U);
+    bsp_led_on(BOARD_LED_GREEN_PIN);
+    bsp_delay_us(500000U);
+    bsp_led_on(BOARD_LED_BLUE_PIN);
 }

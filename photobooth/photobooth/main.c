@@ -16,10 +16,14 @@ int main(void)
     for (;;)
     {
         // Capture an image
-                trytocapture();
+        if (PB_RIGHT == 1)
+        {
 
-                // Display the captured image
-                displayimage();
-                trytoprint();
+            trytocapture();
+
+            // Display the captured image
+            displayimage();
+            trytoprint();
+        }
     }
 }

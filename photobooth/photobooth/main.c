@@ -6,6 +6,8 @@
 #include <stdbool.h>
 
 #include "app/cam.h"
+#include "bsp/board.h"
+#include "bsp/bsp.h"
 
 int main(void)
 {
@@ -18,7 +20,7 @@ int main(void)
 
     for (;;)
     {
-
+        trytocapture();
         displayimage();
 
         // Read buttons
@@ -29,7 +31,7 @@ int main(void)
         {
             bsp_led_on(BOARD_LED_RED_PIN); //might have to change pin
             //void escalateLEDS(void)
-            trytocapture();
+            //trytocapture();
             trytoprint();
 
         }

@@ -38,12 +38,12 @@ static void put_byte(uint8_t value)
     //(void)value;
 
     //space avail works with the FIFO
-    while(UARTSpaceAvail(BOARD_PRN_UART_BASE) == FALSE)
+    while(!UARTSpaceAvail(BOARD_PRN_UART_BASE))
     {
     }
 
     //sending one in
-    UARTCharPutNonBlocking(BOARD_PRN_UART_BASE, variable);
+    UARTCharPutNonBlocking(BOARD_PRN_UART_BASE, value);
 
 }
 

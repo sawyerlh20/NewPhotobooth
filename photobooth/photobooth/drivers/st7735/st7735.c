@@ -191,13 +191,13 @@ st7735_status_t st7735_init(void)
     GPIOPinTypeSSI(BOARD_TFT_GPIO_BASE, BOARD_TFT_SCK_PIN | BOARD_TFT_MOSI_PIN);
 
     // Turn on the RESET pin's port.
-    SysCtlPeripheralEnable(BOARD_TFT_RST_PERIPH);
-    while (!SysCtlPeripheralReady(BOARD_TFT_RST_PERIPH))
+    SysCtlPeripheralEnable(BOARD_TFT_CTRL_PERIPH);
+    while (!SysCtlPeripheralReady(BOARD_TFT_CTRL_PERIPH))
     {
     }
 
     // RESET, D/C and CS are plain outputs.
-    GPIOPinTypeGPIOOutput(BOARD_TFT_RST_BASE, BOARD_TFT_RST_PIN);
+    GPIOPinTypeGPIOOutput(BOARD_TFT_CTRL_BASE, BOARD_TFT_RST_PIN);
     GPIOPinTypeGPIOOutput(BOARD_TFT_CTRL_BASE, BOARD_TFT_DC_PIN | BOARD_TFT_CS_PIN);
     // Display starts deselected.
     cs_high();
@@ -208,13 +208,13 @@ st7735_status_t st7735_init(void)
     SSIEnable(BOARD_TFT_SPI_BASE);
 
     // RESET starts high (idle) so the pulse has a clean falling edge.
-    GPIOPinWrite(BOARD_TFT_RST_BASE, BOARD_TFT_RST_PIN, BOARD_TFT_RST_PIN);
+    GPIOPinWrite(BOARD_TFT_CTRL_BASE, BOARD_TFT_RST_PIN, BOARD_TFT_RST_PIN);
     bsp_delay_us(1U);
     // Start reset period, 10 us minimum, 15 to be safe.
-    GPIOPinWrite(BOARD_TFT_RST_BASE, BOARD_TFT_RST_PIN, 0U);
+    GPIOPinWrite(BOARD_TFT_CTRL_BASE, BOARD_TFT_RST_PIN, 0U);
     bsp_delay_us(15U);
     // Wait for activation 120 ms minimum, 150 if it doesn't work.
-    GPIOPinWrite(BOARD_TFT_RST_BASE, BOARD_TFT_RST_PIN, BOARD_TFT_RST_PIN);
+    GPIOPinWrite(BOARD_TFT_CTRL_BASE, BOARD_TFT_RST_PIN, BOARD_TFT_RST_PIN);
     bsp_delay_ms(120U);
 
     cs_low();

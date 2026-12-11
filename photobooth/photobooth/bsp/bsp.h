@@ -25,10 +25,10 @@ typedef enum
 void init_system(void);
 
 // Turn the red LED on.
-void bsp_led_on(void);
+void bsp_led_on(uint8_t led_pin);
 
 // Turn the red LED off.
-void bsp_led_off(void);
+void bsp_led_off(uint8_t led_pin);
 
 // True while the button is held down (no debouncing).
 bool bsp_button_read(bsp_button_t button);

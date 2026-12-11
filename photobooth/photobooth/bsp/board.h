@@ -44,14 +44,14 @@
 #include "driverlib/pin_map.h"
 
 /* ---- System -------------------------------------------------------------- */
-#define BOARD_SYSCLK_HZ           80_000_000_000
+#define BOARD_SYSCLK_HZ           80000000U
 
 /* ---- Debug UART (over the LaunchPad's USB connection) -------------------- */
 #define BOARD_DEBUG_UART_BAUD     115200
 
 /* ---- Camera: I2C control bus --------------------------------------------- */
-#define BOARD_CAM_I2C_PERIPH      SYSCTL_PERIPH_I2C1   // Using port B with proper muxes
-#define BOARD_CAM_I2C_BASE        I2C1_BASE
+#define BOARD_CAM_I2C_PERIPH      SYSCTL_PERIPH_I2C0   // Using port B with proper muxes
+#define BOARD_CAM_I2C_BASE        I2C0_BASE
 #define BOARD_CAM_I2C_GPIO_PERIPH SYSCTL_PERIPH_GPIOB
 #define BOARD_CAM_I2C_GPIO_BASE   GPIO_PORTB_BASE
 #define BOARD_CAM_I2C_SCL_PIN     GPIO_PIN_2
@@ -69,9 +69,9 @@
 #define BOARD_CAM_HREF_PIN        GPIO_PIN_5 //not trying
 
 /* ---- Camera: frame sync -------------------------------------------------- */
-#define BOARD_CAM_VSYNC_PERIPH    SYSCTL_PERIPH_GPIOF // Using port F
-#define BOARD_CAM_VSYNC_BASE      GPIO_PORTF_BASE
-#define BOARD_CAM_VSYNC_PIN       GPIO_PIN_4
+#define BOARD_CAM_VSYNC_PERIPH    SYSCTL_PERIPH_GPIOA // Using port A
+#define BOARD_CAM_VSYNC_BASE      GPIO_PORTA_BASE
+#define BOARD_CAM_VSYNC_PIN       GPIO_PIN_2
 
 /* ---- Printer: MC582H (UART) ---------------------------------------------- */
 #define BOARD_PRN_UART_PERIPH     SYSCTL_PERIPH_UART1 // Using port B with muxes
@@ -85,30 +85,43 @@
 #define BOARD_PRN_BAUD            115200              // This is a educated guess
 
 /* ---- Display: Adafruit 1.8" 160x128 TFT (ST7735R, SPI) ------------------- */
-#define BOARD_TFT_SSI_PERIPH      SYSCTL_PERIPH_SSI3  // So I'm using port D but nowhere does it ask me to specify
+
+/* SSI3 peripheral */
+#define BOARD_TFT_SSI_PERIPH      SYSCTL_PERIPH_SSI3
 #define BOARD_TFT_SSI_BASE        SSI3_BASE
 #define BOARD_TFT_SPI_PERIPH      SYSCTL_PERIPH_SSI3
 #define BOARD_TFT_SPI_BASE        SSI3_BASE
-#define BOARD_TFT_SCK_PIN         GPIO_PIN_0          // Proper pins
+
+/* SPI pins: Port D */
+#define BOARD_TFT_GPIO_PERIPH     SYSCTL_PERIPH_GPIOD
+#define BOARD_TFT_GPIO_BASE       GPIO_PORTD_BASE
+#define BOARD_TFT_SCK_PIN         GPIO_PIN_0
 #define BOARD_TFT_MOSI_PIN        GPIO_PIN_3
 #define BOARD_TFT_SCK_MUX         GPIO_PD0_SSI3CLK
 #define BOARD_TFT_MOSI_MUX        GPIO_PD3_SSI3TX
-#define BOARD_TFT_CS_PIN          GPIO_PIN_1         // PD1*
-#define BOARD_TFT_DC_PIN          GPIO_PIN_4         // PD4*
-#define BOARD_TFT_RST_PERIPH      SYSCTL_PERIPH_GPIOC
-#define BOARD_TFT_RST_BASE        GPIO_PORTC_BASE ///change
-#define BOARD_TFT_RST_PIN         GPIO_PIN_0
-#define BOARD_TFT_SPI_HZ          10000000U     // Educated guess
+
+/* Display control pins: Port C */
+#define BOARD_TFT_CTRL_PERIPH     SYSCTL_PERIPH_GPIOC
+#define BOARD_TFT_CTRL_BASE       GPIO_PORTC_BASE
+#define BOARD_TFT_CS_PIN          GPIO_PIN_4
+#define BOARD_TFT_DC_PIN          GPIO_PIN_5
+#define BOARD_TFT_RST_PIN         GPIO_PIN_6
+
+#define BOARD_TFT_SPI_HZ          10000000U
 
 /* ---- Buttons (on-board SW1/SW2) ------------------------------------------ */
-#define BOARD_BTN_PERIPH          SYSCTL_PERIPH_GPIOE
-#define BOARD_BTN_BASE            GPIO_PORTE_BASE //lets see
-#define BOARD_BTN_SW1_PIN         GPIO_PIN_2
-#define BOARD_BTN_SW2_PIN         GPIO_PIN_3
+
+#define BOARD_BTN_PERIPH          SYSCTL_PERIPH_GPIOF
+#define BOARD_BTN_BASE            GPIO_PORTF_BASE
+#define BOARD_BTN_SW1_PIN         GPIO_PIN_4
+#define BOARD_BTN_SW2_PIN         GPIO_PIN_0
 
 /* ---- LEDs ---------------------------------------------------------------- */
-#define BOARD_LED_PERIPH          SYSCTL_PERIPH_GPIOA
-#define BOARD_LED_BASE            GPIO_PORTA_BASE
-#define BOARD_LED_RED_PIN         GPIO_PIN_0
+
+#define BOARD_LED_PERIPH         SYSCTL_PERIPH_GPIOF
+#define BOARD_LED_BASE           GPIO_PORTF_BASE
+#define BOARD_LED_RED_PIN        GPIO_PIN_1
+#define BOARD_LED_BLUE_PIN       GPIO_PIN_2
+#define BOARD_LED_GREEN_PIN      GPIO_PIN_3
 
 #endif /* BOARD_H */

@@ -44,6 +44,7 @@ void appstartup(void)
     camsetup();
     displaysetup();
         // printer setup later
+    printersetup();
 }
 
 void camsetup(void)
@@ -151,8 +152,41 @@ void printersetup(void)
     }
 }
 
-mc582h_status_t trytoprint(void)
+void convert_printer_image(void)
 {
+    uint16_t x, y;
+    uint8_t gray;
+    uint32_t byte_index;
+    uint8_t bit_position;
+
+    // Clear printer image buffer
+    for (uint32_t i = 0U; i < sizeof(printer_image); i++)
+    {
+        printer_image[i] = 0U;
+    }
+
+    for (y = 0U; y < PRINTER_HEIGHT; y++)
+    {
+        for (x = 0U; x < PRINTER_WIDTH; x++)
+        {
+            // Crop two columns from the left of camera image
+            gray = image_buffer[(y * IMAGE_WIDTH) + x + 2U];
+
+            byte_index = (y * PRINTER_WIDTH_BYTES) + (x / 8U);
+
+            // Bit 7 represents the leftmost pixel
+            bit_position = 7U - (x % 8U);
+
+            // Convert grayscale to black or white
+            if (gray < 128U)
+            {
+                printer_image[byte_index] |= (1U << bit_position);
+            }
+        }
+    }
+}
+
+mc582h_status_t trytoprint(void) {
     // Convert camera image into 1-bit printer format
     convert_printer_image();
 
@@ -181,27 +215,8 @@ mc582h_status_t trytoprint(void)
 
     return Printer_Status;
 }
-int getinput
-{ //call bsp.userinput
 
-    if (bsp.userinput = 112)
-    {
-        do this
-    }
 
-    else if (bsp.userinput = 113
-            {
-                do that
-            })
-
-    else
-    {
-        please wait
-    }
-
-    status = userinput
-
-}
 
 
 

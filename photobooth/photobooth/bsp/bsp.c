@@ -11,8 +11,6 @@
 
 #include <stdint.h>
 #include "inc/hw_memmap.h"
-#include "inc/hw_types.h"
-#include "inc/hw_gpio.h"
 #include "driverlib/sysctl.h"
 #include "driverlib/udma.h"
 #include "utils/uartstdio.h"
@@ -58,12 +56,6 @@ void init_system(void) {
     while (!SysCtlPeripheralReady(BOARD_BTN_PERIPH))
     {
     }
-
-    // SW2 is on PF0, which is locked at reset (datasheet, GPIO Commit
-    // Control). Unlock the port, allow changes to the button pins, relock.
-    HWREG(BOARD_BTN_BASE + GPIO_O_LOCK) = GPIO_LOCK_KEY;
-    HWREG(BOARD_BTN_BASE + GPIO_O_CR) |= BOARD_BTN_SW1_PIN | BOARD_BTN_SW2_PIN;
-    HWREG(BOARD_BTN_BASE + GPIO_O_LOCK) = 0U;
 
     // Buttons are inputs with internal pull-ups: a press pulls the pin low.
     GPIOPinTypeGPIOInput(BOARD_BTN_BASE, BOARD_BTN_SW1_PIN | BOARD_BTN_SW2_PIN);

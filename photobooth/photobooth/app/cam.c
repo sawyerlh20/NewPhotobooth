@@ -181,27 +181,6 @@ mc582h_status_t trytoprint(void)
 
     return Printer_Status;
 }
-int getinput
-{ //call bsp.userinput
-
-    if (bsp.userinput = 112)
-    {
-        do this
-    }
-
-    else if (bsp.userinput = 113
-            {
-                do that
-            })
-
-    else
-    {
-        please wait
-    }
-
-    status = userinput
-
-}
 
 
 

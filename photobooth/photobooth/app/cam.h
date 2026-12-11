@@ -12,6 +12,8 @@
 void appstartup(void);
 void trytocapture(void);
 void displayimage(void);
+void printersetup(void);
+mc582h_status_t trytoprint(void);
 
 
 #endif /* APP_CAM_H_ */

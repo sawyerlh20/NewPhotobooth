@@ -108,14 +108,14 @@ static bool s_ready = false;
 static void cs_low(void)
 {
     // CS low: the display listens
-    GPIOPinWrite(GPIO_PORTD_BASE, BOARD_TFT_CS_PIN, 0U);
+    GPIOPinWrite(BOARD_TFT_CTRL_BASE, BOARD_TFT_CS_PIN, 0U);
 }
 
 /** Deselect the panel. */
 static void cs_high(void)
 {
     // CS high: the display ignores the bus
-    GPIOPinWrite(GPIO_PORTD_BASE, BOARD_TFT_CS_PIN, BOARD_TFT_CS_PIN);
+    GPIOPinWrite(BOARD_TFT_CTRL_BASE, BOARD_TFT_CS_PIN, BOARD_TFT_CS_PIN);
 }
 
 /** Wait until the last byte has completely left the SPI peripheral. */
@@ -136,11 +136,11 @@ static void dc_set(bool data)
     // Write high if true, low if false.
     if (data)
     {
-        GPIOPinWrite(GPIO_PORTD_BASE, BOARD_TFT_DC_PIN, BOARD_TFT_DC_PIN);
+        GPIOPinWrite(BOARD_TFT_CTRL_BASE, BOARD_TFT_DC_PIN, BOARD_TFT_DC_PIN);
     }
     else
     {
-        GPIOPinWrite(GPIO_PORTD_BASE, BOARD_TFT_DC_PIN, 0U);
+        GPIOPinWrite(BOARD_TFT_CTRL_BASE, BOARD_TFT_DC_PIN, 0U);
     }
 }
 
@@ -179,8 +179,8 @@ st7735_status_t st7735_init(void)
     }
 
     // Turn on port D (SCK, MOSI, CS, D/C).
-    SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOD);
-    while (!SysCtlPeripheralReady(SYSCTL_PERIPH_GPIOD))
+    SysCtlPeripheralEnable(BOARD_TFT_GPIO_PERIPH);
+    while (!SysCtlPeripheralReady(BOARD_TFT_GPIO_PERIPH))
     {
     }
 
@@ -188,7 +188,7 @@ st7735_status_t st7735_init(void)
     GPIOPinConfigure(BOARD_TFT_SCK_MUX);
     GPIOPinConfigure(BOARD_TFT_MOSI_MUX);
 
-    GPIOPinTypeSSI(GPIO_PORTD_BASE, BOARD_TFT_SCK_PIN | BOARD_TFT_MOSI_PIN);
+    GPIOPinTypeSSI(BOARD_TFT_GPIO_BASE, BOARD_TFT_SCK_PIN | BOARD_TFT_MOSI_PIN);
 
     // Turn on the RESET pin's port.
     SysCtlPeripheralEnable(BOARD_TFT_RST_PERIPH);
@@ -198,7 +198,7 @@ st7735_status_t st7735_init(void)
 
     // RESET, D/C and CS are plain outputs.
     GPIOPinTypeGPIOOutput(BOARD_TFT_RST_BASE, BOARD_TFT_RST_PIN);
-    GPIOPinTypeGPIOOutput(GPIO_PORTD_BASE, BOARD_TFT_DC_PIN | BOARD_TFT_CS_PIN);
+    GPIOPinTypeGPIOOutput(BOARD_TFT_CTRL_BASE, BOARD_TFT_DC_PIN | BOARD_TFT_CS_PIN);
     // Display starts deselected.
     cs_high();
 
